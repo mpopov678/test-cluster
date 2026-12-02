@@ -1,0 +1,11 @@
+# SOPS encryption rules. This repo is public: only encrypted files are committed.
+# One age key (public key below, safe to publish). Its private key is on the
+# workstation (~/.config/sops/age/keys.txt) and in the cluster Secret
+# sops-secrets-operator/sops-age-key, where sops-secrets-operator decrypts.
+# Edit a secret: sops apps/<app>/manifests/<name>.sops.yaml
+creation_rules:
+  # SopsSecret resources: only spec.secretTemplates is encrypted, so
+  # apiVersion/kind/metadata stay readable for Argo CD and CI.
+  - path_regex: ^apps/.+\.sops\.yaml$
+    encrypted_suffix: Templates
+    age: age1gps0xlcpxergt9n2lqrry8wqmv9m2xzhduaekgcaxpj7c2lrgp6sj73q92
