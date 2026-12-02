@@ -1,0 +1,12 @@
+# Helm values for sops-secrets-operator chart 0.30.2 (operator 0.22.5)
+# Decrypts SopsSecret resources (encrypted with SOPS + age, see /.sops.yaml)
+# into plain Secrets. The age private key (same single key as the
+# workstation's) is the one hand-made Secret: sops-age-key (key keys.txt)
+# in namespace sops-secrets-operator.
+secretsAsFiles:
+  - name: sops-age-key
+    mountPath: /etc/sops-age
+    secretName: sops-age-key
+extraEnv:
+  - name: SOPS_AGE_KEY_FILE
+    value: /etc/sops-age/keys.txt

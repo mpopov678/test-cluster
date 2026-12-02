@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "ignorePaths": ["archive/**"],
+  "argocd": {
+    "managerFilePatterns": ["/^apps/.+/application\\.yaml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "Envoy Gateway CRD, controller and addons charts must move together",
+      "matchPackageNames": ["docker.io/envoyproxy/**"],
+      "groupName": "envoy-gateway"
+    },
+    {
+      "description": "Rook operator and cluster charts must move together",
+      "matchDatasources": ["helm"],
+      "matchPackageNames": ["rook-ceph", "rook-ceph-cluster"],
+      "groupName": "rook-ceph"
+    }
+  ]
+}
