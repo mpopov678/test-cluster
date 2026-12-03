@@ -1,0 +1,119 @@
+---
+# Hermes Agent on the hermes LXC (192.168.88.20) - basics only:
+# Hermes installed, gateway running, web dashboard on http://192.168.88.20:9119.
+#   ansible-playbook site.yml --check --diff     # dry run first
+#   ansible-playbook site.yml
+#   ansible-playbook site.yml --tags update      # hermes update + restart
+- name: Hermes Agent
+  hosts: hermes_agent
+  vars_files:
+    - secrets.yml
+  vars:
+    hermes_user: hermes
+    hermes_home_dir: /home/hermes
+    hermes_data: /home/hermes/.hermes
+    hermes_bin: /home/hermes/.local/bin/hermes
+    # free OpenRouter model (tools + 1M context); free models come and go,
+    # check https://openrouter.ai/models?q=:free
+    hermes_provider: openrouter
+    hermes_model: nvidia/nemotron-3-ultra-550b-a55b:free
+    hermes_timezone: America/New_York
+    hermes_dashboard_port: 9119
+
+  tasks:
+    - name: Base packages
+      ansible.builtin.apt:
+        name:
+          - acl # lets Ansible become the unprivileged hermes user
+          - ca-certificates
+          - curl
+          - git
+          - libatomic1 # the installer would otherwise want sudo for it
+          - tar
+          - xz-utils
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Hermes service user
+      ansible.builtin.user:
+        name: "{{ hermes_user }}"
+        home: "{{ hermes_home_dir }}"
+        shell: /bin/bash
+
+    - name: Install Hermes (official installer, as the service user)
+      become: true
+      become_user: "{{ hermes_user }}"
+      ansible.builtin.shell: >-
+        set -o pipefail &&
+        curl -fsSL https://hermes-agent.nousresearch.com/install.sh
+        | bash -s -- --non-interactive --skip-browser --skip-computer-use
+      args:
+        executable: /bin/bash
+        creates: "{{ hermes_bin }}"
+      environment:
+        HOME: "{{ hermes_home_dir }}"
+
+    - name: Hermes data directory
+      ansible.builtin.file:
+        path: "{{ hermes_data }}"
+        state: directory
+        owner: "{{ hermes_user }}"
+        group: "{{ hermes_user }}"
+        mode: "0700"
+
+    - name: Hermes secrets (.env)
+      ansible.builtin.template:
+        src: env.j2
+        dest: "{{ hermes_data }}/.env"
+        owner: "{{ hermes_user }}"
+        group: "{{ hermes_user }}"
+        mode: "0600"
+      notify: [Restart hermes-gateway, Restart hermes-dashboard]
+
+    - name: Hermes config
+      ansible.builtin.template:
+        src: config.yaml.j2
+        dest: "{{ hermes_data }}/config.yaml"
+        owner: "{{ hermes_user }}"
+        group: "{{ hermes_user }}"
+        mode: "0600"
+      notify: [Restart hermes-gateway, Restart hermes-dashboard]
+
+    - name: systemd units
+      ansible.builtin.template:
+        src: "{{ item }}.service.j2"
+        dest: /etc/systemd/system/{{ item }}.service
+        mode: "0644"
+      loop: [hermes-gateway, hermes-dashboard]
+      notify: Restart {{ item }}
+
+    - name: Services running
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+        daemon_reload: true
+      loop: [hermes-gateway, hermes-dashboard]
+
+    # only with --tags update
+    - name: hermes update
+      become: true
+      become_user: "{{ hermes_user }}"
+      ansible.builtin.command: "{{ hermes_bin }} update --no-gateway-restart"
+      environment:
+        HOME: "{{ hermes_home_dir }}"
+      notify: [Restart hermes-gateway, Restart hermes-dashboard]
+      tags: [never, update]
+
+  handlers:
+    - name: Restart hermes-gateway
+      ansible.builtin.systemd_service:
+        name: hermes-gateway
+        state: restarted
+        daemon_reload: true
+
+    - name: Restart hermes-dashboard
+      ansible.builtin.systemd_service:
+        name: hermes-dashboard
+        state: restarted
+        daemon_reload: true
