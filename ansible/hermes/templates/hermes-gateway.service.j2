@@ -1,0 +1,18 @@
+# Managed by Ansible (testrepo/ansible/hermes).
+[Unit]
+Description=Hermes Agent gateway (messaging, webhooks, cron)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User={{ hermes_user }}
+Group={{ hermes_user }}
+WorkingDirectory={{ hermes_home_dir }}
+Environment=HOME={{ hermes_home_dir }}
+Environment=PATH={{ hermes_home_dir }}/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart={{ hermes_bin }} gateway run
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

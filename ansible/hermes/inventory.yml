@@ -1,0 +1,6 @@
+---
+hermes_agent:
+  hosts:
+    hermes: { ansible_host: 192.168.88.20 } # LXC 109 on pve2 (testrepo/tofu/hermes)
+  vars:
+    ansible_user: root

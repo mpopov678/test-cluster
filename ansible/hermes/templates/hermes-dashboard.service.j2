@@ -1,0 +1,22 @@
+# Managed by Ansible (testrepo/ansible/hermes).
+# Hermes never installs a unit for the dashboard; this follows the docs' example.
+[Unit]
+Description=Hermes Agent web dashboard
+After=network-online.target hermes-gateway.service
+Wants=network-online.target
+
+[Service]
+User={{ hermes_user }}
+Group={{ hermes_user }}
+WorkingDirectory={{ hermes_home_dir }}
+Environment=HOME={{ hermes_home_dir }}
+Environment=PATH={{ hermes_home_dir }}/.local/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile={{ hermes_data }}/.env
+ExecStart={{ hermes_bin }} dashboard --host 0.0.0.0 --port {{ hermes_dashboard_port }} --no-open
+Restart=always
+RestartSec=10
+# 78 = refused on purpose (another backend already serves this host)
+RestartPreventExitStatus=78
+
+[Install]
+WantedBy=multi-user.target

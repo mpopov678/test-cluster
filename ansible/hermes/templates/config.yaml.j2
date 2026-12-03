@@ -1,0 +1,18 @@
+# Managed by Ansible (testrepo/ansible/hermes): edit the template, not this file.
+# Changes Hermes writes itself (/model, "always" approvals) are overwritten on the next run.
+
+model:
+  provider: {{ hermes_provider }}
+  default: {{ hermes_model }}
+
+timezone: {{ hermes_timezone }}
+
+terminal:
+  backend: local
+
+approvals:
+  # every shell command asks first
+  mode: manual
+
+security:
+  allow_private_urls: false
