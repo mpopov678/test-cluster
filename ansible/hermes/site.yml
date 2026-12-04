@@ -6,8 +6,8 @@
 #   ansible-playbook site.yml --tags update      # hermes update + restart
 - name: Hermes Agent
   hosts: hermes_agent
-  vars_files:
-    - secrets.yml
+  # secrets: group_vars/hermes_agent.sops.yml (SOPS, loaded by the
+  # community.sops vars plugin; edit with sops from the repo root)
   vars:
     hermes_user: hermes
     hermes_home_dir: /home/hermes
@@ -68,6 +68,7 @@
         owner: "{{ hermes_user }}"
         group: "{{ hermes_user }}"
         mode: "0600"
+      no_log: true # --diff would print the secrets
       notify: [Restart hermes-gateway, Restart hermes-dashboard]
 
     - name: Hermes config
