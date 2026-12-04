@@ -9,3 +9,5 @@ creation_rules:
   - path_regex: ^apps/.+\.sops\.yaml$
     encrypted_suffix: Templates
     age: age1gps0xlcpxergt9n2lqrry8wqmv9m2xzhduaekgcaxpj7c2lrgp6sj73q92
+  - path_regex: ^(tofu|ansible)/.+\.sops\.ya?ml$
+    age: age1gps0xlcpxergt9n2lqrry8wqmv9m2xzhduaekgcaxpj7c2lrgp6sj73q92

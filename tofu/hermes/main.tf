@@ -1,20 +1,39 @@
 # Hermes Agent LXC on pve2 (OpenTofu, bpg/proxmox).
 # Only the container lives here; what runs inside it is configured separately.
-# Secrets come from terraform.tfvars (gitignored: this repo is public).
+# Secrets are SOPS-encrypted (age key ~/.config/sops/age/keys.txt, rule in
+# /.sops.yaml). Edit from the repo root: sops tofu/hermes/<file>.sops.yaml
+#   ephemeral.sops.yaml - read ephemerally: never written to state
+#   state.sops.yaml     - read as a data source: ends up in state, because the
+#                         container password field can't take ephemeral values
 
 terraform {
-  required_version = ">= 1.8"
+  # ephemeral resources need 1.11+
+  required_version = ">= 1.11"
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
       version = "~> 0.123"
     }
+    sops = {
+      source  = "carlpett/sops"
+      version = "~> 1.4"
+    }
   }
+}
+
+provider "sops" {}
+
+ephemeral "sops_file" "ephemeral" {
+  source_file = "ephemeral.sops.yaml"
+}
+
+data "sops_file" "state" {
+  source_file = "state.sops.yaml"
 }
 
 provider "proxmox" {
   endpoint  = "https://192.168.88.6:8006/"
-  api_token = var.proxmox_api_token
+  api_token = ephemeral.sops_file.ephemeral.data["proxmox_api_token"]
   # Proxmox self-signed certificate
   insecure = true
 }
@@ -82,7 +101,7 @@ resource "proxmox_virtual_environment_container" "hermes" {
     }
 
     user_account {
-      password = var.root_password
+      password = data.sops_file.state.data["root_password"]
       keys     = [trimspace(file(pathexpand("~/.ssh/id_ed25519.pub")))]
     }
   }
