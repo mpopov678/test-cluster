@@ -1,0 +1,12 @@
+# This repo is public: secrets and state never go in.
+# Secrets are committed only SOPS-encrypted (*.sops.yaml / *.sops.yml, see .sops.yaml).
+
+# OpenTofu
+*.tfvars
+*.tfstate
+*.tfstate.*
+.terraform/
+crash.log
+
+# Ansible: plaintext secrets
+secrets.yml

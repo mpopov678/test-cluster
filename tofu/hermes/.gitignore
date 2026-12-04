@@ -1,6 +1,0 @@
-# secrets and state never go into this public repo
-*.tfvars
-*.tfstate
-*.tfstate.*
-.terraform/
-crash.log
