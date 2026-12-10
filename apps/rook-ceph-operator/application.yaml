@@ -11,7 +11,7 @@ spec:
     # Rook operator, its CRDs and the ceph-csi-operator subchart
     - repoURL: https://charts.rook.io/release
       chart: rook-ceph
-      targetRevision: v1.21.1
+      targetRevision: v1.21.4
   destination:
     server: https://kubernetes.default.svc
     namespace: rook-ceph
