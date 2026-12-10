@@ -3,7 +3,7 @@ kind: Kustomization
 namespace: argocd
 resources:
   # pinned so the self-managed install only upgrades when this ref is bumped
-  - https://github.com/argoproj/argo-cd//manifests/cluster-install?ref=v3.5.5
+  - https://github.com/argoproj/argo-cd//manifests/cluster-install?ref=v3.6.6
   - argocd.yaml
   - root-app.yaml
   - httproute.yaml
