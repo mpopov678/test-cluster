@@ -26,8 +26,9 @@ spec:
             - name: HOLMES_MODEL
               value: hydrogen
             # Alertmanager notifications forwarded to Holmes per rolling hour
+            # (0 = forward nothing: Holmes/LLM disabled, alerts only logged)
             - name: MAX_PER_HOUR
-              value: "5"
+              value: "0"
             - name: HOLMES_API_KEY
               valueFrom:
                 secretKeyRef:
