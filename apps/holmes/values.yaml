@@ -2,13 +2,18 @@
 # holmes-holmes:80; the relay in manifests/ forwards Alertmanager alerts to it.
 
 # Secrets come from SopsSecret holmes-secrets (manifests/secrets.sops.yaml).
-# holmes-llm: OPENROUTER_API_KEY
+# holmes-llm: GEMINI_API_KEY (Google AI Studio)
 extraEnvVarsSecrets:
   - holmes-llm
 modelList:
-  haiku:
-    model: openrouter/anthropic/claude-haiku-5.5
-    api_key: envRef:OPENROUTER_API_KEY
+  hydrogen:
+    model: gemini/gemini-4-hydrogen
+    api_key: envRef:GEMINI_API_KEY
+    temperature: 1
+additionalEnvVars:
+  # required for Gemini (Holmes docs: ai-providers/gemini)
+  - name: TOOL_SCHEMA_NO_PARAM_OBJECT_IF_NO_PARAMS
+    value: "true"
 
 # API key from Git, not generated: the chart's generator uses `lookup`, which
 # Argo CD can't run, so it would produce a new key on every render

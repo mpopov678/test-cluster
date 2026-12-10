@@ -24,7 +24,7 @@ spec:
             - name: HOLMES_URL
               value: http://holmes-holmes.holmes.svc/api/chat
             - name: HOLMES_MODEL
-              value: haiku
+              value: hydrogen
             - name: HOLMES_API_KEY
               valueFrom:
                 secretKeyRef:
