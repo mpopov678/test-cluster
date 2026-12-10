@@ -25,6 +25,9 @@ spec:
               value: http://holmes-holmes.holmes.svc/api/chat
             - name: HOLMES_MODEL
               value: hydrogen
+            # Alertmanager notifications forwarded to Holmes per rolling hour
+            - name: MAX_PER_HOUR
+              value: "5"
             - name: HOLMES_API_KEY
               valueFrom:
                 secretKeyRef:
