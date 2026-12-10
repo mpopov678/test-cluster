@@ -25,10 +25,19 @@ spec:
               value: http://holmes-holmes.holmes.svc/api/chat
             - name: HOLMES_MODEL
               value: hydrogen
-            # Alertmanager notifications forwarded to Holmes per rolling hour
-            # (0 = forward nothing: Holmes/LLM disabled, alerts only logged)
+            # Holmes requests per rolling hour, immediate + batches
+            # (0 = send nothing: Holmes/LLM disabled, alerts only logged)
             - name: MAX_PER_HOUR
-              value: "0"
+              value: "5"
+            # new alert after this long without one -> sent to Holmes at once
+            - name: QUIET_SECONDS
+              value: "3600"
+            # otherwise collected for this long, then sent together
+            - name: BATCH_SECONDS
+              value: "1200"
+            # asked at batch close which collected alerts are still firing
+            - name: ALERTMANAGER_URL
+              value: http://vmalertmanager-vm.monitoring.svc:9093
             - name: HOLMES_API_KEY
               valueFrom:
                 secretKeyRef:

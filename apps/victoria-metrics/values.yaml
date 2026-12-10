@@ -76,7 +76,7 @@ alertmanager:
         webhook_configs:
           - url: http://holmes-relay.holmes.svc:8080/
             send_resolved: false
-            max_alerts: 10
+            max_alerts: 50
 
 grafana:
   admin:
