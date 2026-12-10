@@ -53,6 +53,12 @@ alertmanager:
           receiver: blackhole
         - matchers: ['severity="info"']
           receiver: blackhole
+        # everything else: a copy to HolmesGPT (AI investigation, posts to ntfy)...
+        - receiver: holmes
+          continue: true
+        # ...and the alert itself to ntfy (explicit: a matched child route
+        # means the top-level receiver is no longer used as fallback)
+        - receiver: ntfy
     inhibit_rules:
       - source_matchers: ['severity="critical"']
         target_matchers: ['severity=~"warning|info"']
@@ -66,6 +72,11 @@ alertmanager:
         webhook_configs:
           - url_file: /etc/vm/secrets/alertmanager-ntfy/url
             send_resolved: true
+      - name: holmes
+        webhook_configs:
+          - url: http://holmes-relay.holmes.svc:8080/
+            send_resolved: false
+            max_alerts: 10
 
 grafana:
   admin:

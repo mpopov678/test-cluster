@@ -1,0 +1,51 @@
+# HolmesGPT server (chart holmes 0.49.0). Answers POST /api/chat on
+# holmes-holmes:80; the relay in manifests/ forwards Alertmanager alerts to it.
+
+# Secrets come from SopsSecret holmes-secrets (manifests/secrets.sops.yaml).
+# holmes-llm: OPENROUTER_API_KEY
+extraEnvVarsSecrets:
+  - holmes-llm
+modelList:
+  haiku:
+    model: openrouter/anthropic/claude-haiku-5.5
+    api_key: envRef:OPENROUTER_API_KEY
+
+# API key from Git, not generated: the chart's generator uses `lookup`, which
+# Argo CD can't run, so it would produce a new key on every render
+apiAuth:
+  existingSecret: holmes-api-key
+
+enableTelemetry: false
+
+toolsets:
+  # kubernetes/core, kubernetes/logs, skills, connectivity_check: chart defaults (on)
+  prometheus/metrics:
+    enabled: true
+    subtype: victoriametrics
+    config:
+      prometheus_url: http://vmsingle-vm.monitoring.svc:8428
+  # bash can read the API keys / SA token from inside the pod; internet fetches
+  # are refused in unattended runs anyway; robusta needs the Robusta platform
+  bash:
+    enabled: false
+  internet:
+    enabled: false
+  robusta:
+    enabled: false
+
+customSkills:
+  alert-investigation:
+    content: |
+      ---
+      name: alert-investigation
+      description: Investigate any Alertmanager alert received from the test-lab cluster
+      ---
+
+      ## Goal
+      Find out why the alert fired and how to fix it. Do not change anything.
+
+      ## Workflow
+      Use whatever data sources are relevant to the alert (cluster resources, events, logs, metrics) to find the root cause.
+
+      ## Output
+      Markdown, under 3500 characters (the answer is sent as a phone notification limited to 4 KB).
